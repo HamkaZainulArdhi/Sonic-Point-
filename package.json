@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx bin/index.ts",
     "build": "tsc",
-    "test": "tsx tests/backendGraphResolution.test.ts && tsx tests/sendGetSmoke.test.ts && tsx tests/sendMethodContract.test.ts && tsx tests/sendSync.test.ts && tsx tests/syncUnit.test.ts && tsx tests/reportContract.test.ts && tsx tests/providerGateway.test.ts",
+    "test": "tsx tests/backendGraphResolution.test.ts && tsx tests/sendGetSmoke.test.ts && tsx tests/sendMethodContract.test.ts && tsx tests/reportUnit.test.ts && tsx tests/reportContract.test.ts && tsx tests/providerGateway.test.ts",
     "start": "node dist/bin/index.js"
   },
   "bin": {

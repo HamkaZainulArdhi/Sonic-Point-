@@ -1,12 +1,9 @@
-# Supabase Sync MVP
+# Supabase Publish MVP
 
-`sonic-point send --sync` keeps endpoint execution local-first and only attempts cloud persistence after local testing finishes.
-
-`report` and `send --sync` both publish directly to the user's Supabase project.
+`report` publishes cached local test results directly to the user's Supabase project.
 Supabase credential is not expected in the downstream project `.env`.
 
 ```bash
-sonic-point send --sync
 sonic-point report
 ```
 
@@ -24,8 +21,8 @@ Or, for headless/CI usage, provide CLI-owned env:
 ## Optional execution environment
 
 - Optional: `SONIC_POINT_PROJECT_ID`
-- Optional: `SYNC_MAX_RESPONSE_CHARS`
-- Optional: `SYNC_MAX_EXAMPLES_PER_ENDPOINT`
+-- Optional: `SYNC_MAX_RESPONSE_CHARS`
+-- Optional: `SYNC_MAX_EXAMPLES_PER_ENDPOINT`
 
 `SONIC_POINT_PROJECT_ID` overrides the derived project identifier. Without it, Sonic Point uses `package.json` name and then falls back to the folder name.
 
@@ -122,4 +119,4 @@ See [session-report.md](./session-report.md) for the FE query contract.
 - Runtime results are collected in memory.
 - Summary and response output are rendered locally.
 - `report` publishes the cached session afterward and never blocks per-request execution.
-- Sync failures are reported as warnings and do not fail the local CLI run.
+- Publish failures are reported as warnings and do not fail the local CLI run.

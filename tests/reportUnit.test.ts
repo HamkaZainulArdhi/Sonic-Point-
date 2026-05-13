@@ -12,13 +12,13 @@ import {
   buildEndpointUpsertRow,
   buildReportSessionInsert,
   buildReportSessionResultInserts,
-} from "../src/sync/supabaseProvider.js";
+} from "../src/report/provider.js";
 import {
   normalizeProjectId,
   resolveProjectIdentity,
-  syncRuntimeSession,
-} from "../src/sync/syncEngine.js";
-import { RuntimeSession, SyncProvider } from "../src/sync/types.js";
+  publishReportSession,
+} from "../src/report/engine.js";
+import { RuntimeSession, ReportPublishProvider } from "../src/report/types.js";
 
 async function main() {
   await runResponsePreviewTruncationTest();
@@ -185,7 +185,7 @@ async function runRetentionForwardingTest() {
     skipped: [],
   };
 
-  const provider: SyncProvider = {
+  const provider: ReportPublishProvider = {
     name: "mock",
     async upsertEndpoints(rows) {
       return rows.map((row, index) => ({
@@ -215,7 +215,7 @@ async function runRetentionForwardingTest() {
     },
   };
 
-  const result = await syncRuntimeSession(session, {
+  const result = await publishReportSession(session, {
     provider,
   });
 

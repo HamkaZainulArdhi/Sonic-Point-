@@ -93,7 +93,6 @@ program
   .argument("[endpoint]", "Target endpoint path")
   .option("--all", "Send all endpoints")
   .option("--method <method>", "Send only selected method for one explicit endpoint")
-  .option("--sync", "Sync collected results to Supabase after local execution")
   .action(async (endpointTarget, options) => {
     const endpoints = await scanEndpoints(process.cwd());
 
@@ -116,7 +115,6 @@ program
     await runTests(selection.endpoints, {
       rootDir: process.cwd(),
       allEndpoints: endpoints,
-      sync: options.sync,
       preferAiPayload: true,
     });
   });

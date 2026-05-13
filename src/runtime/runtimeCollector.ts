@@ -3,7 +3,7 @@ import {
   RuntimeExecutionRecord,
   RuntimeSession,
   RuntimeSkippedRecord,
-} from "../sync/types.js";
+} from "../report/types.js";
 
 export type RuntimeCollectorOptions = {
   projectId: string;
@@ -119,4 +119,3 @@ export function createResponsePreview(
 
   return `${serialized.slice(0, maxChars)}...`;
 }
-

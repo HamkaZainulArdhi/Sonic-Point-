@@ -8,39 +8,39 @@ import {
   buildReportSessionInsert,
   buildReportSessionResultInserts,
   resolveSupabaseConfig,
-  SupabaseSyncProvider,
-} from "./supabaseProvider.js";
+  SupabaseReportProvider,
+} from "./provider.js";
 import {
   EndpointRow,
-  SyncExecutionResult,
-  SyncProvider,
-  SyncProviderSummary,
+  PublishResult,
+  ReportPublishProvider,
+  PublishSummary,
 } from "./types.js";
 
-export type SyncEngineOptions = {
-  provider?: SyncProvider;
+export type PublishEngineOptions = {
+  provider?: ReportPublishProvider;
   rootDir?: string;
 };
 
 export async function publishRuntimeSession(
   session: RuntimeSession,
-  options: SyncEngineOptions = {},
-): Promise<SyncExecutionResult> {
-  return syncRuntimeSession(session, options);
+  options: PublishEngineOptions = {},
+): Promise<PublishResult> {
+  return publishReportSession(session, options);
 }
 
-export async function syncRuntimeSession(
+export async function publishReportSession(
   session: RuntimeSession,
-  options: SyncEngineOptions = {},
-): Promise<SyncExecutionResult> {
+  options: PublishEngineOptions = {},
+): Promise<PublishResult> {
   const provider =
-    options.provider || createDefaultSyncProvider(options.rootDir);
+    options.provider || createDefaultReportProvider(options.rootDir);
 
   if (!provider) {
     return {
       status: "skipped",
       reason:
-        "Supabase sync skipped because Sonic Point CLI provider config does not contain Supabase credentials.",
+        "Supabase publish skipped because Sonic Point CLI provider config does not contain Supabase credentials.",
     };
   }
 
@@ -77,10 +77,10 @@ export async function syncRuntimeSession(
     );
     await provider.insertReportSessionResults(sessionResultRows);
 
-    const summary: SyncProviderSummary = {
+    const summary: PublishSummary = {
       provider: provider.name,
-      syncedEndpoints: upsertedRows.length,
-      syncedExamples: examples.length,
+      publishedEndpoints: upsertedRows.length,
+      publishedExamples: examples.length,
       dashboardUrl: provider.getDashboardUrl(session.projectId),
       sessionId: reportSession.id,
       reportId: reportSession.id,
@@ -94,26 +94,19 @@ export async function syncRuntimeSession(
   } catch (error) {
     return {
       status: "failed",
-      reason: error instanceof Error ? error.message : "Unknown sync failure",
+      reason: error instanceof Error ? error.message : "Unknown publish failure",
     };
   }
 }
 
-export async function syncResultsToSupabase(
-  session: RuntimeSession,
-  options: SyncEngineOptions = {},
-): Promise<SyncExecutionResult> {
-  return syncRuntimeSession(session, options);
-}
-
-export function createDefaultSyncProvider(_: string = process.cwd()): SyncProvider | null {
+export function createDefaultReportProvider(_: string = process.cwd()): ReportPublishProvider | null {
   const config = resolveSupabaseConfig();
 
   if (!config) {
     return null;
   }
 
-  return new SupabaseSyncProvider(config);
+  return new SupabaseReportProvider(config);
 }
 
 export function resolveProjectIdentity(rootDir: string): {

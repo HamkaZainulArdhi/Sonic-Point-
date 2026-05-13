@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { emitProviderWarnings, resolveSupabaseCredentials, } from "../providers/providerGateway.js";
-export class SupabaseSyncProvider {
+export class SupabaseReportProvider {
     name = "supabase";
     client;
     url;

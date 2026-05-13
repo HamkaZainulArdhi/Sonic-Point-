@@ -12,7 +12,7 @@ import { isGeminiAvailable } from "./ai/geminiClient.js";
 import { createEndpointId } from "./resolver/schemaLinker.js";
 import { RuntimeCollector } from "./runtime/runtimeCollector.js";
 import { SessionCache } from "./storage/sessionCache.js";
-import { publishRuntimeSession, resolveProjectIdentity } from "./sync/syncEngine.js";
+import { publishRuntimeSession, resolveProjectIdentity } from "./report/engine.js";
 function getNestedValue(obj, path) {
     return path.split(".").reduce((acc, key) => acc?.[key], obj);
 }
@@ -459,8 +459,8 @@ export async function runTests(endpoints, options) {
     const collector = new RuntimeCollector({
         projectId,
         projectName,
-        maxResponseChars: getSyncMaxResponseChars(),
-        maxExamplesPerEndpoint: getSyncMaxExamplesPerEndpoint(),
+        maxResponseChars: getPublishMaxResponseChars(),
+        maxExamplesPerEndpoint: getPublishMaxExamplesPerEndpoint(),
         startedAt: new Date().toISOString(),
     });
     const paramCache = new Map();
@@ -529,14 +529,6 @@ export async function runTests(endpoints, options) {
     for (const record of session.results) {
         renderResult(record);
     }
-    if (options.sync) {
-        const syncResult = await publishRuntimeSession(session, {
-            provider: options.syncProvider,
-            rootDir: options.rootDir,
-        });
-        sessionCache.setSyncResult(syncResult);
-        renderSyncResult(syncResult);
-    }
 }
 export async function publishStoredReport(options) {
     const sessionCache = options.sessionCache || new SessionCache(options.rootDir);
@@ -550,12 +542,11 @@ export async function publishStoredReport(options) {
         console.log(chalk.yellow("No cached report entries matched the requested filter."));
         return false;
     }
-    const syncResult = await publishRuntimeSession(filteredSession, {
-        provider: options.syncProvider,
+    const publishResult = await publishRuntimeSession(filteredSession, {
+        provider: options.publishProvider,
         rootDir: options.rootDir,
     });
-    sessionCache.setSyncResult(syncResult);
-    renderSyncResult(syncResult);
+    renderPublishResult(publishResult);
     return true;
 }
 async function prepareRequestPayload(endpoint, schemaByEndpointId, preferAiPayload) {
@@ -588,10 +579,10 @@ async function prepareRequestPayload(endpoint, schemaByEndpointId, preferAiPaylo
     spinner.warn("AI generation failed or not available");
     return {};
 }
-function renderSyncResult(result) {
+function renderPublishResult(result) {
     if (result.status === "success") {
         console.log();
-        console.log(chalk.green(`Sync completed via ${result.summary.provider}: ${result.summary.syncedEndpoints} endpoints, ${result.summary.syncedExamples} examples.`));
+        console.log(chalk.green(`Publish completed via ${result.summary.provider}: ${result.summary.syncedEndpoints} endpoints, ${result.summary.syncedExamples} examples.`));
         if (result.summary.reportUrl) {
             console.log(chalk.cyan(`Session Report: ${result.summary.reportUrl}`));
         }
@@ -605,11 +596,11 @@ function renderSyncResult(result) {
     }
     if (result.status === "skipped") {
         console.log();
-        console.log(chalk.yellow(`Sync skipped: ${result.reason}`));
+        console.log(chalk.yellow(`Publish skipped: ${result.reason}`));
         return;
     }
     console.log();
-    console.log(chalk.yellow(`Sync failed: ${result.reason}`));
+    console.log(chalk.yellow(`Publish failed: ${result.reason}`));
 }
 function filterSession(session, method, endpointTarget) {
     const normalizedMethod = method?.trim().toUpperCase();
@@ -641,14 +632,14 @@ function filterSession(session, method, endpointTarget) {
         }),
     };
 }
-function getSyncMaxResponseChars() {
+function getPublishMaxResponseChars() {
     const value = Number(process.env.SYNC_MAX_RESPONSE_CHARS);
     if (Number.isFinite(value) && value > 0) {
         return value;
     }
     return 1000;
 }
-function getSyncMaxExamplesPerEndpoint() {
+function getPublishMaxExamplesPerEndpoint() {
     const value = Number(process.env.SYNC_MAX_EXAMPLES_PER_ENDPOINT);
     if (Number.isFinite(value) && value > 0) {
         return Math.floor(value);

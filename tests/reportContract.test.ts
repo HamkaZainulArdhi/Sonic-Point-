@@ -9,8 +9,8 @@ import {
   ReportSessionInsert,
   ReportSessionResultInsert,
   RuntimeSession,
-  SyncProvider,
-} from "../src/sync/types.js";
+  ReportPublishProvider,
+} from "../src/report/types.js";
 
 async function main() {
   await runPublishesSessionUrlTest();
@@ -32,7 +32,7 @@ async function runPublishesSessionUrlTest() {
     const published = await publishStoredReport({
       rootDir: root,
       sessionCache,
-      syncProvider: provider,
+      publishProvider: provider,
     });
 
     assert.equal(published, true);
@@ -57,7 +57,7 @@ async function runMethodFilterTest() {
       rootDir: root,
       method: "POST",
       sessionCache,
-      syncProvider: provider,
+      publishProvider: provider,
     });
 
     assert.equal(published, true);
@@ -81,7 +81,7 @@ async function runEndpointFilterTest() {
       method: "POST",
       endpointTarget: "/api/items",
       sessionCache,
-      syncProvider: provider,
+      publishProvider: provider,
     });
 
     assert.equal(published, true);
@@ -99,7 +99,7 @@ async function runMissingSessionTest() {
     const published = await publishStoredReport({
       rootDir: root,
       sessionCache: new SessionCache(root),
-      syncProvider: createMockProvider(),
+      publishProvider: createMockProvider(),
     });
 
     assert.equal(published, false);
@@ -118,7 +118,7 @@ async function runNoMatchFilterTest() {
       rootDir: root,
       method: "DELETE",
       sessionCache,
-      syncProvider: createMockProvider(),
+      publishProvider: createMockProvider(),
     });
 
     assert.equal(published, false);
@@ -153,7 +153,7 @@ function createMockProvider() {
     },
   };
 
-  return provider as SyncProvider & {
+  return provider as ReportPublishProvider & {
     lastSessionRows?: ReportSessionResultInsert[];
   };
 }

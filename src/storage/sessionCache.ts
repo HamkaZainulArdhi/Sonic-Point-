@@ -1,14 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { RuntimeSession, SyncExecutionResult } from "../sync/types.js";
+import { RuntimeSession } from "../report/types.js";
 
 export class SessionCache {
   private readonly cachePath?: string;
 
   private session?: RuntimeSession;
-
-  private syncResult?: SyncExecutionResult;
 
   constructor(rootDir?: string) {
     if (rootDir) {
@@ -26,15 +24,6 @@ export class SessionCache {
     return this.session;
   }
 
-  setSyncResult(result: SyncExecutionResult): void {
-    this.syncResult = result;
-    this.persist();
-  }
-
-  getSyncResult(): SyncExecutionResult | undefined {
-    return this.syncResult;
-  }
-
   private loadFromDisk(): void {
     if (!this.cachePath || !fs.existsSync(this.cachePath)) {
       return;
@@ -44,14 +33,11 @@ export class SessionCache {
       const raw = fs.readFileSync(this.cachePath, "utf-8");
       const parsed = JSON.parse(raw) as {
         session?: RuntimeSession;
-        syncResult?: SyncExecutionResult;
       };
 
       this.session = parsed.session;
-      this.syncResult = parsed.syncResult;
     } catch {
       this.session = undefined;
-      this.syncResult = undefined;
     }
   }
 
@@ -66,7 +52,6 @@ export class SessionCache {
       JSON.stringify(
         {
           session: this.session,
-          syncResult: this.syncResult,
         },
         null,
         2,

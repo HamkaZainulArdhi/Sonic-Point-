@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import { buildEndpointExampleInsert, buildEndpointUpsertRow, buildReportSessionInsert, buildReportSessionResultInserts, resolveSupabaseConfig, SupabaseSyncProvider, } from "./supabaseProvider.js";
+import { buildEndpointExampleInsert, buildEndpointUpsertRow, buildReportSessionInsert, buildReportSessionResultInserts, resolveSupabaseConfig, SupabaseReportProvider, } from "./supabaseProvider.js";
 export async function publishRuntimeSession(session, options = {}) {
-    return syncRuntimeSession(session, options);
+    return publishReportSession(session, options);
 }
-export async function syncRuntimeSession(session, options = {}) {
-    const provider = options.provider || createDefaultSyncProvider(options.rootDir);
+export async function publishReportSession(session, options = {}) {
+    const provider = options.provider || createDefaultReportProvider(options.rootDir);
     if (!provider) {
         return {
             status: "skipped",
-            reason: "Supabase sync skipped because Sonic Point CLI provider config does not contain Supabase credentials.",
+            reason: "Supabase publish skipped because Sonic Point CLI provider config does not contain Supabase credentials.",
         };
     }
     try {
@@ -45,19 +45,19 @@ export async function syncRuntimeSession(session, options = {}) {
     catch (error) {
         return {
             status: "failed",
-            reason: error instanceof Error ? error.message : "Unknown sync failure",
+            reason: error instanceof Error ? error.message : "Unknown publish failure",
         };
     }
 }
-export async function syncResultsToSupabase(session, options = {}) {
-    return syncRuntimeSession(session, options);
+export async function publishResultsToSupabase(session, options = {}) {
+    return publishReportSession(session, options);
 }
-export function createDefaultSyncProvider(_ = process.cwd()) {
+export function createDefaultReportProvider(_ = process.cwd()) {
     const config = resolveSupabaseConfig();
     if (!config) {
         return null;
     }
-    return new SupabaseSyncProvider(config);
+    return new SupabaseReportProvider(config);
 }
 export function resolveProjectIdentity(rootDir) {
     const override = process.env.SONIC_POINT_PROJECT_ID?.trim();

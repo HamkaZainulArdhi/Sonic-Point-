@@ -7,7 +7,7 @@ import {
   ReportSessionInsert,
   ReportSessionResultInsert,
   ReportSessionRow,
-  SyncProvider,
+  ReportPublishProvider,
 } from "./types.js";
 import {
   emitProviderWarnings,
@@ -19,7 +19,7 @@ type SupabaseConfig = {
   key: string;
 };
 
-export class SupabaseSyncProvider implements SyncProvider {
+export class SupabaseReportProvider implements ReportPublishProvider {
   readonly name = "supabase";
 
   private readonly client: SupabaseClient;

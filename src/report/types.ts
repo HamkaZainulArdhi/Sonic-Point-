@@ -95,10 +95,10 @@ export type ReportSessionResultInsert = {
   error_message: string | null;
 };
 
-export type SyncProviderSummary = {
+export type PublishSummary = {
   provider: string;
-  syncedEndpoints: number;
-  syncedExamples: number;
+  publishedEndpoints: number;
+  publishedExamples: number;
   dashboardUrl?: string;
   projectRef?: string;
   reportId?: string;
@@ -106,7 +106,7 @@ export type SyncProviderSummary = {
   reportUrl?: string;
 };
 
-export interface SyncProvider {
+export interface ReportPublishProvider {
   readonly name: string;
   upsertEndpoints(rows: EndpointUpsertRow[]): Promise<EndpointRow[]>;
   insertExamples(rows: EndpointExampleInsert[]): Promise<void>;
@@ -117,14 +117,14 @@ export interface SyncProvider {
   getReportUrl(sessionId: string): string | undefined;
 }
 
-export type SyncExecutionResult =
+export type PublishResult =
   | {
       status: "skipped";
       reason: string;
     }
   | {
       status: "success";
-      summary: SyncProviderSummary;
+      summary: PublishSummary;
     }
   | {
       status: "failed";

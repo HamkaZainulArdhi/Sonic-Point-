@@ -15,8 +15,8 @@ import { isGeminiAvailable } from "./ai/geminiClient.js";
 import { createEndpointId } from "./resolver/schemaLinker.js";
 import { RuntimeCollector } from "./runtime/runtimeCollector.js";
 import { SessionCache } from "./storage/sessionCache.js";
-import { publishRuntimeSession, resolveProjectIdentity } from "./sync/syncEngine.js";
-import { RuntimeExecutionRecord, SyncProvider } from "./sync/types.js";
+import { publishRuntimeSession, resolveProjectIdentity } from "./report/engine.js";
+import { RuntimeExecutionRecord, ReportPublishProvider } from "./report/types.js";
 
 type LoginResponse = Record<string, any>;
 
@@ -56,15 +56,13 @@ export type RunTestsOptions = {
   allEndpoints: Endpoint[];  
   prompt?: PromptFn;
   fetchImpl?: FetchFn;
-  sync?: boolean;
-  syncProvider?: SyncProvider;
   sessionCache?: SessionCache;
   preferAiPayload?: boolean;
 };
 
 export type ReportPublishOptions = {
   rootDir: string;
-  syncProvider?: SyncProvider;
+  publishProvider?: ReportPublishProvider;
   method?: string;
   endpointTarget?: string;
   sessionCache?: SessionCache;
@@ -731,8 +729,8 @@ export async function runTests(
   const collector = new RuntimeCollector({
     projectId,
     projectName,
-    maxResponseChars: getSyncMaxResponseChars(),
-    maxExamplesPerEndpoint: getSyncMaxExamplesPerEndpoint(),
+    maxResponseChars: getPublishMaxResponseChars(),
+    maxExamplesPerEndpoint: getPublishMaxExamplesPerEndpoint(),
     startedAt: new Date().toISOString(),
   });
   const paramCache = new Map<string, string>();
@@ -832,17 +830,6 @@ export async function runTests(
     renderResult(record);
   }
 
-  if (options.sync) {
-    const syncResult = await publishRuntimeSession(
-      session,
-      {
-        provider: options.syncProvider,
-      rootDir: options.rootDir,
-      },
-    );
-    sessionCache.setSyncResult(syncResult);
-    renderSyncResult(syncResult);
-  }
 }
 
 export async function publishStoredReport(
@@ -867,16 +854,15 @@ export async function publishStoredReport(
     return false;
   }
 
-  const syncResult = await publishRuntimeSession(
+  const publishResult = await publishRuntimeSession(
     filteredSession,
     {
-      provider: options.syncProvider,
+      provider: options.publishProvider,
       rootDir: options.rootDir,
     },
   );
 
-  sessionCache.setSyncResult(syncResult);
-  renderSyncResult(syncResult);
+  renderPublishResult(publishResult);
   return true;
 }
 
@@ -923,14 +909,14 @@ async function prepareRequestPayload(
   return {};
 }
 
-function renderSyncResult(
+function renderPublishResult(
   result: Awaited<ReturnType<typeof publishRuntimeSession>>,
 ) {
   if (result.status === "success") {
     console.log();
     console.log(
       chalk.green(
-        `Sync completed via ${result.summary.provider}: ${result.summary.syncedEndpoints} endpoints, ${result.summary.syncedExamples} examples.`,
+        `Publish completed via ${result.summary.provider}: ${result.summary.publishedEndpoints} endpoints, ${result.summary.publishedExamples} examples.`,
       ),
     );
 
@@ -951,19 +937,19 @@ function renderSyncResult(
 
   if (result.status === "skipped") {
     console.log();
-    console.log(chalk.yellow(`Sync skipped: ${result.reason}`));
+    console.log(chalk.yellow(`Publish skipped: ${result.reason}`));
     return;
   }
 
   console.log();
-  console.log(chalk.yellow(`Sync failed: ${result.reason}`));
+  console.log(chalk.yellow(`Publish failed: ${result.reason}`));
 }
 
 function filterSession(
-  session: import("./sync/types.js").RuntimeSession,
+  session: import("./report/types.js").RuntimeSession,
   method?: string,
   endpointTarget?: string,
-): import("./sync/types.js").RuntimeSession {
+): import("./report/types.js").RuntimeSession {
   const normalizedMethod = method?.trim().toUpperCase();
   const normalizedTarget = endpointTarget
     ? normalizePath(endpointTarget)
@@ -1004,7 +990,7 @@ function filterSession(
   };
 }
 
-function getSyncMaxResponseChars(): number {
+function getPublishMaxResponseChars(): number {
   const value = Number(process.env.SYNC_MAX_RESPONSE_CHARS);
 
   if (Number.isFinite(value) && value > 0) {
@@ -1014,7 +1000,7 @@ function getSyncMaxResponseChars(): number {
   return 1000;
 }
 
-function getSyncMaxExamplesPerEndpoint(): number {
+function getPublishMaxExamplesPerEndpoint(): number {
   const value = Number(process.env.SYNC_MAX_EXAMPLES_PER_ENDPOINT);
 
   if (Number.isFinite(value) && value > 0) {

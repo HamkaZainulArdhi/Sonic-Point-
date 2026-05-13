@@ -11,7 +11,7 @@ import {
 } from "../src/providers/providerGateway.js";
 import { saveProviderConfig } from "../src/providers/providerConfig.js";
 import { isGeminiAvailable } from "../src/ai/geminiClient.js";
-import { resolveSupabaseConfig } from "../src/sync/supabaseProvider.js";
+import { resolveSupabaseConfig } from "../src/report/provider.js";
 
 async function main() {
   await runCliConfigResolvesWithoutProjectEnvTest();
