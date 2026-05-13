@@ -1,0 +1,45 @@
+{
+  "name": "sonic-point",
+  "version": "1.0.0",
+  "description": "AI Powered API Endpoint Scanner & Sender",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx bin/index.ts",
+    "build": "tsc",
+    "test": "tsx tests/backendGraphResolution.test.ts && tsx tests/sendGetSmoke.test.ts && tsx tests/sendMethodContract.test.ts && tsx tests/sendSync.test.ts && tsx tests/syncUnit.test.ts && tsx tests/reportContract.test.ts && tsx tests/providerGateway.test.ts",
+    "start": "node dist/bin/index.js"
+  },
+  "bin": {
+    "sonic-point": "./dist/bin/index.js"
+  },
+  "keywords": [
+    "cli",
+    "api",
+    "scanner",
+    "endpoint",
+    "testing"
+  ],
+  "author": "Hamka zainardi",
+  "dependencies": {
+    "@babel/parser": "^7.29.3",
+    "@babel/traverse": "^7.29.0",
+    "@babel/types": "^7.29.0",
+    "@fission-ai/openspec": "^1.3.1",
+    "@google/generative-ai": "^0.12.0",
+    "@supabase/supabase-js": "^2.105.4",
+    "boxen": "^8.0.1",
+    "chalk": "^5.6.2",
+    "cli-table3": "^0.6.5",
+    "commander": "^14.0.3",
+    "dotenv": "^16.4.5",
+    "inquirer": "^13.4.2",
+    "log-symbols": "^7.0.1",
+    "ora": "^9.4.0"
+  },
+  "devDependencies": {
+    "@types/babel__traverse": "^7.28.0",
+    "@types/node": "^25.7.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  }
+}

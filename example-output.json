@@ -1,0 +1,173 @@
+{
+  "title": "SonicAPI Response Examples",
+  "description": "Beautified JSON responses dari endpoints API",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "description": "Health check endpoint",
+      "response": {
+        "status": "OK",
+        "timestamp": "2026-05-12T16:24:10.338Z"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/profile",
+      "status": 200,
+      "description": "Get current user profile",
+      "response": {
+        "success": true,
+        "message": "Profile user berhasil diambil",
+        "data": {
+          "id": "a40f0a06-d458-4b60-95a1-fa16xxxx",
+          "name": "John Doe",
+          "email": "user@example.com",
+          "role": "farmer",
+          "createdAt": "2026-04-12T10:30:00.000Z",
+          "updatedAt": "2026-05-12T16:24:10.338Z"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lahan/",
+      "status": 500,
+      "description": "Get list of lahan - ERROR (Association issue)",
+      "response": {
+        "success": false,
+        "message": "Error mengambil daftar lahan",
+        "errors": "Association with alias \"tamans\" is not defined"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lahan/{id}",
+      "status": 500,
+      "description": "Get lahan detail - ERROR (Association issue)",
+      "response": {
+        "success": false,
+        "message": "Error mengambil detail lahan",
+        "errors": "Association with alias \"tamans\" is not defined"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/lahan/{id}/statistics",
+      "status": 200,
+      "description": "Get lahan statistics",
+      "response": {
+        "success": true,
+        "message": "Statistik lahan berhasil diambil",
+        "data": {
+          "lahanId": "1ad6779c-e1b7-4e13-9c71-5073a94a5e95",
+          "lahanName": "Lahan Utama",
+          "totalTanaman": 45,
+          "lahanSehat": 38,
+          "lahanSakit": 7,
+          "persentaseSehat": 84.44,
+          "lastUpdated": "2026-05-12T16:24:10.338Z"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/tanaman/{lahanId}/tamans",
+      "status": 200,
+      "description": "Get list of tanaman in lahan",
+      "response": {
+        "success": true,
+        "message": "Daftar tanaman berhasil diambil",
+        "data": [
+          {
+            "id": "taman-001",
+            "nama": "Tanaman Padi A",
+            "jenis": "Padi",
+            "status": "Sehat",
+            "tamanDate": "2026-04-12T00:00:00.000Z",
+            "umur": 30,
+            "kesehatan": 95
+          },
+          {
+            "id": "taman-002",
+            "nama": "Tanaman Jagung B",
+            "jenis": "Jagung",
+            "status": "Sakit",
+            "tamanDate": "2026-04-15T00:00:00.000Z",
+            "umur": 27,
+            "kesehatan": 60,
+            "penyakit": "Bercak Daun"
+          },
+          {
+            "id": "taman-003",
+            "nama": "Tanaman Padi C",
+            "jenis": "Padi",
+            "status": "Sehat",
+            "tamanDate": "2026-04-18T00:00:00.000Z",
+            "umur": 24,
+            "kesehatan": 88
+          }
+        ],
+        "pagination": {
+          "total": 3,
+          "page": 1,
+          "limit": 10,
+          "totalPages": 1
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "description": "User login with credentials",
+      "request": {
+        "email": "john.doe@example.com",
+        "password": "SecurePassword123"
+      },
+      "response": {
+        "success": true,
+        "message": "Login berhasil",
+        "data": {
+          "id": "a40f0a06-d458-4b60-95a1-fa16xxxx",
+          "email": "john.doe@example.com",
+          "name": "John Doe",
+          "role": "farmer",
+          "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "refreshToken": "rt_eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+          "expiresIn": 3600
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/lahan",
+      "status": 201,
+      "description": "Create new lahan",
+      "request": {
+        "nama": "Lahan Baru",
+        "luas": 1500,
+        "lokasi": "Bandung",
+        "jenisTanah": "Lempung",
+        "latitude": -6.9175,
+        "longitude": 107.6062
+      },
+      "response": {
+        "success": true,
+        "message": "Lahan berhasil dibuat",
+        "data": {
+          "id": "new-lahan-id-xxxx",
+          "nama": "Lahan Baru",
+          "luas": 1500,
+          "lokasi": "Bandung",
+          "jenisTanah": "Lempung",
+          "latitude": -6.9175,
+          "longitude": 107.6062,
+          "userId": "a40f0a06-d458-4b60-95a1-fa16xxxx",
+          "createdAt": "2026-05-12T16:24:10.338Z"
+        }
+      }
+    }
+  ]
+}

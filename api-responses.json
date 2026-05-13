@@ -1,0 +1,96 @@
+{
+  "endpoints": {
+    "health": {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "response": {
+        "status": "OK",
+        "timestamp": "2026-05-12T16:24:10.338Z"
+      }
+    },
+    "authProfile": {
+      "method": "GET",
+      "path": "/api/auth/profile",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Profile user berhasil diambil",
+        "data": {
+          "id": "a40f0a06-d458-4b60-95a1-fa16xxxx",
+          "name": "John Doe",
+          "email": "user@example.com",
+          "role": "farmer"
+        }
+      }
+    },
+    "lahanList": {
+      "method": "GET",
+      "path": "/api/lahan/",
+      "status": 500,
+      "response": {
+        "success": false,
+        "message": "Error mengambil daftar lahan",
+        "errors": "Association with alias \"tamans\" is not defined"
+      }
+    },
+    "lahanDetail": {
+      "method": "GET",
+      "path": "/api/lahan/1ad6779c-e1b7-4e13-9c71-5073a94a5e95",
+      "status": 500,
+      "response": {
+        "success": false,
+        "message": "Error mengambil detail lahan",
+        "errors": "Association with alias \"tamans\" is not defined"
+      }
+    },
+    "lahanStatistics": {
+      "method": "GET",
+      "path": "/api/lahan/1ad6779c-e1b7-4e13-9c71-5073a94a5e95/statistics",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Statistik lahan berhasil diambil",
+        "data": {
+          "lahanId": "1ad6779c-e1b7-4e13-9c71-5073a94a5e95",
+          "totalTanaman": 45,
+          "lahanSehat": 38,
+          "lahanSakit": 7,
+          "persentaseSehat": 84.44,
+          "lastUpdated": "2026-05-12T16:24:10.338Z"
+        }
+      }
+    },
+    "tamanList": {
+      "method": "GET",
+      "path": "/api/tanaman/1ad6779c-e1b7-4e13-9c71-5073a94a5e95/tamans",
+      "status": 200,
+      "response": {
+        "success": true,
+        "message": "Daftar tanaman berhasil diambil",
+        "data": [
+          {
+            "id": "taman-001",
+            "nama": "Tanaman A",
+            "jenis": "Padi",
+            "status": "Sehat",
+            "tanamanDate": "2026-04-12T00:00:00.000Z"
+          },
+          {
+            "id": "taman-002",
+            "nama": "Tanaman B",
+            "jenis": "Jagung",
+            "status": "Sakit",
+            "tanamanDate": "2026-04-15T00:00:00.000Z"
+          }
+        ],
+        "pagination": {
+          "total": 2,
+          "page": 1,
+          "limit": 10,
+          "totalPages": 1
+        }
+      }
+    }
+  }
+}
